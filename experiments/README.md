@@ -18,6 +18,7 @@ the same methods improve match results.
 | [Exp4 · Player and ball state](exp4/README.md) | Player velocity/body and ball state on the same quantized setup | F4 reduced live player velocity error **10.43 → 7.57 cm/cycle** and ball position error **75.17 → 69.92 cm**. Ball motion could still be wrong after a kick. | F3, **671–671 goals** in 155 games. Repaired F4, **222–225** in the first 60. |
 | [Exp5 · Visual gaps](exp5/README.md) | Exact visible inputs, adaptive 60°/120°/180° vision. Predict stale player positions. | Live half-count policy **142.87 → 53.70 cm** below 50 m. | **600** corrected-cache games across three policies. Half tied on points, **656–696 goals**. |
 | [Exp6 · Gaussian noise](exp6/README.md) | Fix Gaussian range localization, then denoise fresh players with a capped GRU | Live player error below 50 m **55.67 → 43.47 cm** (**−21.9%**), with a lower mean in all 200 games. | **845–793 goals**, **92–31–77 W–D–L**. Favorable result, with match-strength uncertainty. |
+| [Exp7 · Value of accurate observations](exp7/README.md) | Swap sides and test exact selected fields, visibility and hearing independently. | 144 configured groups with restartable AutoTest2D and compact audit records. | [Match results and configuration matrix](exp7/reports/report.html) |
 
 **How to read the numbers.** Paired error compares the two estimates for the
 same observer, object and cycle against reference fullstate. Match results

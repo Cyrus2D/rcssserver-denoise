@@ -507,6 +507,28 @@ ServerParam::init( const int & argc,
         return false;
     }
 
+    for ( Side side : { LEFT, RIGHT } )
+    {
+        const auto & exp = instance().experiment( side );
+        const bool fullstate = side == LEFT ? instance().fullstateLeft() : instance().fullstateRight();
+        const bool valid = exp.noise >= -1 && exp.noise <= 1
+            && exp.fresh >= 0 && exp.fresh <= 255
+            && exp.stale >= 0 && ( exp.stale & ~248 ) == 0
+            && exp.missing >= 0 && ( exp.missing & ~176 ) == 0
+            && exp.scope >= 0 && exp.scope <= 2
+            && exp.age >= 0 && exp.age <= 2
+            && ( exp.age == 0 || ( exp.stale & ( 8 | 64 ) ) != 0 )
+            && ( !( exp.fresh || exp.stale || exp.missing ) || ( fullstate && instance().synchMode() ) )
+            && ( exp.noise == -1 || !( instance().seeNoiseFree() || instance().seeNoQuantization() ) );
+        if ( ! valid )
+        {
+            std::cerr << "Invalid observation experiment settings for side "
+                      << ( side == LEFT ? 'l' : 'r' ) << std::endl;
+            instance().clear();
+            return false;
+        }
+    }
+
     instance().setSlowDownFactor();
 
     return true;
@@ -973,6 +995,21 @@ ServerParam::addParams()
     addParam( "see_noise_free", M_see_noise_free, "", 19 );
     addParam( "see_no_quantization", M_see_no_quantization,
               "v19 exact visual distance, bearing, motion and body/head; visibility unchanged", 19 );
+
+    // Fields are interpreted by the masked world-model hook in v19 experiment clients.
+    const auto add_experiment = [this]( const std::string & suffix, ExperimentSide & exp ) {
+        addParam( "exp_noise_" + suffix, exp.noise, "-1: requested, 0: quantized, 1: Gaussian", 19 );
+        addParam( "exp_wide_" + suffix, exp.wide, "360 degree viewing cone", 19 );
+        addParam( "exp_every_" + suffix, exp.every, "see every synchronized cycle", 19 );
+        addParam( "exp_hear_team_" + suffix, exp.hear_team, "deliver teammate player audio", 19 );
+        addParam( "exp_fresh_" + suffix, exp.fresh, "mask of exactly measured fields", 19 );
+        addParam( "exp_stale_" + suffix, exp.stale, "mask for unseen known objects", 19 );
+        addParam( "exp_missing_" + suffix, exp.missing, "mask for fields absent in a current sighting", 19 );
+        addParam( "exp_scope_" + suffix, exp.scope, "0: all players, 1: teammates, 2: opponents", 19 );
+        addParam( "exp_age_" + suffix, exp.age, "0: preserve age, 1: half, 2: zero", 19 );
+    };
+    add_experiment( "l", M_exp_l );
+    add_experiment( "r", M_exp_r );
 
     // XXX
     addParam( "random_seed", M_random_seed,
@@ -1504,6 +1541,8 @@ ServerParam::setDefaults()
     M_see_no_fade_all = SEE_NO_FADE_ALL;
     M_see_noise_free = SEE_NOISE_FREE;
     M_see_no_quantization = false;
+    M_exp_l = ExperimentSide{};
+    M_exp_r = ExperimentSide{};
 //     std::string module_dir = S_MODULE_DIR;
 //     for ( std::string::size_type pos = module_dir.find( "//" );
 //           pos != std::string::npos;

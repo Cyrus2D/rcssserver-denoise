@@ -2497,6 +2497,11 @@ Player::synch_see()
 void
 Player::gaussian_see()
 {
+    if ( ServerParam::instance().experiment( side() ).noise == 0 )
+    {
+        send( "(error exp_quantized_see)" );
+        return;
+    }
     M_gaussian_see = true;
     send( "(ok gaussian_see)" );
 }

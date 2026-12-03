@@ -54,6 +54,18 @@ class ServerParam {
 public:
     typedef std::map< std::string, unsigned int > VerMap;
 
+    struct ExperimentSide {
+        int noise = -1; // -1: client request, 0: quantized, 1: Gaussian
+        bool wide = false;
+        bool every = false;
+        bool hear_team = true;
+        int fresh = 0;
+        int stale = 0;
+        int missing = 0;
+        int scope = 0; // 0: both player groups, 1: teammates, 2: opponents
+        int age = 0;   // stale position count: 0 preserve, 1 half, 2 zero
+    };
+
 private:
     static bool S_in_init;
     static std::string S_program_name;
@@ -639,6 +651,8 @@ private:
     bool M_see_no_fade_all;
     bool M_see_noise_free;
     bool M_see_no_quantization;
+    ExperimentSide M_exp_l;
+    ExperimentSide M_exp_r;
 
 private:
 
@@ -1008,6 +1022,12 @@ public:
     void setCommandOrderSeed( int seed ) { M_command_order_seed = seed; }
     bool commandOrderLog() const { return M_command_order_log; }
     bool fullView() const { return M_full_view; }
+    const ExperimentSide & experiment( Side side ) const
+    {
+        return side == RIGHT ? M_exp_r : M_exp_l;
+    }
+    bool fullView( Side side ) const { return fullView() || experiment( side ).wide; }
+    bool seeEveryCycle( Side side ) const { return fullView() || experiment( side ).every; }
     bool seeNoFadeUnum() const { return M_see_no_fade_unum; }
     bool seeNoFadeAll() const { return M_see_no_fade_all; }
     bool seeNoiseFree() const { return M_see_noise_free; }

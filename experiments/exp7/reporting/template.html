@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exp7 · How much does better information help?</title>
+<style>
+:root{color-scheme:light;--bg:#edf2ed;--paper:#fbfdf9;--ink:#152d2b;--muted:#4d6762;--line:#cbd9d1;--teal:#076752;--deep:#153c34;--mint:#c7ecda;--blue:#246493;--brown:#a55338;--sand:#f5e8d8;--shadow:0 8px 28px #172e2314;--sans:"Segoe UI",system-ui,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.48 var(--sans)}
+a{color:var(--teal);text-underline-offset:.16em}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #c26414;outline-offset:3px}
+h1,h2,h3,p,figure{margin:0}
+h1{max-width:870px;font-size:clamp(2.5rem,5.5vw,5rem);line-height:.99;letter-spacing:-.065em}
+h2{font-size:clamp(1.6rem,3vw,2.4rem);letter-spacing:-.045em;line-height:1.1}
+h3{font-size:1.11rem;line-height:1.23}
+small,.muted{color:var(--muted)}
+.hidden,[hidden]{display:none!important}
+ol,ul{padding-left:1.4rem}
+.wrap{max-width:1460px;margin:auto;padding:0 clamp(14px,4vw,54px)}
+.hero{background:var(--deep);color:#f2fff8;padding:36px 0 32px;border-bottom:5px solid #91c8ac}
+.hero p{margin-top:12px;color:#d8ebe2;max-width:730px}
+.hero .snapshot{color:#c5e8d8;margin:0 0 16px;font-size:.84rem;letter-spacing:.11em;text-transform:uppercase;font-weight:680}
+.ledger{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:800px;margin-top:25px}
+.ledger div{border-top:1px solid #5b8b7d;padding-top:8px}
+.ledger span{font-size:.86rem;color:#d4eadf}
+.ledger strong{display:block;font-size:clamp(1.2rem,3vw,2.4rem);font-weight:730;line-height:1.1;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.anchorbar{background:var(--paper);border-bottom:1px solid var(--line)}
+.anchorbar .wrap{display:flex;gap:20px;flex-wrap:wrap;padding-block:11px;font-weight:650;font-size:.9rem}
+main{padding-block:28px 52px}
+.panel{background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:14px;margin-bottom:22px;padding:clamp(14px,3vw,28px);scroll-margin-top:12px}
+.panel h2{margin-bottom:10px}
+.panel>.muted{max-width:980px}
+.coverage{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin-top:18px}
+.stage{border-top:3px solid #9fbead;background:#f1f5ef;padding:10px 12px;border-radius:3px 3px 7px 7px}
+.stage small{display:block}
+.stage strong{font-variant-numeric:tabular-nums}
+.tools{margin:17px 0 10px;display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+label.control{font-size:.81rem;font-weight:700;color:var(--muted);display:grid;gap:3px}
+input[type=search],select,button{background:#fff;border:1px solid #9cb4a8;border-radius:6px;padding:7px 10px;color:var(--ink);font:inherit;min-height:37px}
+input[type=search]{width:min(335px,75vw)}
+button{cursor:pointer;font-weight:650}
+button:hover{background:#e7f1e8}
+.results-state{font-size:.87rem;color:var(--muted);margin:3px 0 8px}
+.scroll{overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:8px;background:#fff}
+.matrix-scroll{max-height:66vh}
+.scroll table{border-collapse:separate;border-spacing:0;width:100%;font-size:.85rem}
+.matrix-scroll table{width:max-content;min-width:100%}
+th,td{border-bottom:1px solid #e1e9e2;padding:8px 10px;text-align:left}
+th{background:#eef5ef;color:#264a43;font-weight:700}
+thead tr:first-child th{position:sticky;top:0;z-index:3}
+.matrix-scroll thead tr:first-child th{height:43px}
+.matrix-scroll .subhead th{position:sticky;top:43px;z-index:2;font-size:.78rem}
+.matrix-scroll td,.matrix-scroll th{white-space:nowrap}
+.matrix-scroll th:first-child.top-sticky{left:0;z-index:4}
+.matrix-scroll td:first-child{position:sticky;left:0;background:#f9fcf9;z-index:1;font-weight:650;max-width:250px;overflow:hidden;text-overflow:ellipsis}
+.matrix-scroll td{font-variant-numeric:tabular-nums}
+.comparison table{table-layout:fixed;min-width:680px;width:100%}
+.comparison td,.comparison th{white-space:normal}
+.comparison td:first-child{position:static;max-width:none}
+.comparison td small{display:block}
+.comparison .setup-value+.setup-value{margin-top:4px}
+.setup-value span{color:var(--muted)}
+.comparison th:first-child{width:42%}
+.comparison th:nth-child(2){width:12%}
+.group-context{display:block;margin:3px 0 0}
+.matrix-scroll tbody tr:nth-child(even) td:not(:first-child){background:#f5f8f4}
+.matrix-scroll td.changed{color:#07513e;font-weight:760;background:#e0f2e8!important}
+.flag{font-variant-numeric:tabular-nums;text-align:center;color:#5e756d}
+.flag.on{color:#064e37}
+.status{display:inline-block;border-radius:4px;background:#e2efe7;color:#294f43;padding:2px 6px;font-size:.77rem;font-weight:650;white-space:nowrap}
+.status.partial,.status.pending_audit{background:var(--sand);color:#704321}
+.stage-title{margin:19px 0 9px}
+.group{border:1px solid var(--line);border-radius:8px;margin:7px 0;background:#fff;scroll-margin-top:13px}
+.group>summary{padding:11px 13px;cursor:pointer;color:var(--ink)}
+.group>summary strong{font-size:.93rem;overflow-wrap:anywhere}
+.group>summary .status{margin-left:8px}
+.group>summary .metric{font-size:.85rem;color:var(--muted);margin-left:8px}
+.group[open]>summary{background:#eef5ef;border-bottom:1px solid var(--line);border-radius:7px 7px 0 0}
+.group-body{padding:15px clamp(10px,3vw,19px);display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.learnt{font-size:.94rem;max-width:1050px}
+.learnt{border-left:4px solid #5e9b83;background:#ecf6ef;padding:10px 13px;border-radius:4px}
+.viz{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chart{border:1px solid var(--line);border-radius:8px;background:#fbfdfa;padding:13px 14px;min-width:0}
+.chart small{display:block;margin:4px 0 10px}
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:minmax(102px,1fr) minmax(50px,1.2fr) 54px;gap:7px;align-items:center;font-size:.78rem}
+.bar b{font-variant-numeric:tabular-nums;text-align:right}
+.track{height:11px;border-radius:3px;background:#e4ebe5;position:relative;overflow:hidden}
+.track span{display:block;height:100%;background:var(--teal);border-radius:3px}
+.bar.first .track span{background:var(--blue)}
+.bar.second .track span{background:var(--brown)}
+.win .track::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#16392b}
+.axis{display:grid;grid-template-columns:minmax(102px,1fr) minmax(50px,1.2fr) 54px;gap:7px;margin-top:4px;font-size:.68rem;color:var(--muted)}
+.axis div{display:flex;justify-content:space-between}
+.score-scroll table{white-space:nowrap;font-variant-numeric:tabular-nums}
+.config-scroll{max-height:380px}
+.config-scroll th{white-space:nowrap}
+.config-scroll td{min-width:175px}
+.subpanel{padding:8px 0;border-top:1px solid var(--line)}
+.subpanel>summary{cursor:pointer;font-weight:680}
+.detail-note{font-size:.85rem;color:var(--muted);margin-bottom:6px}
+.lesson-section{margin-top:23px}
+.lesson-section>ul{padding-left:0;list-style:none;margin:7px 0 0}
+.lesson-section li{border-top:1px solid var(--line);padding:11px 0}
+.lesson-section h4{display:inline;margin:0;font-size:1rem}
+.lesson-section li>p{max-width:1050px;margin-top:5px;font-size:.94rem}
+.lesson-rating{display:inline-block;margin-left:8px;padding:1px 6px;border-radius:4px;font-size:.76rem;font-weight:700;color:#4d5750;background:#e8ece8}
+.lesson-rating.strong{background:#d9eee2;color:#174c3e}
+.lesson-rating.tentative{background:var(--sand);color:#704321}
+.lesson-evidence{margin-top:5px}
+.lesson-evidence summary{cursor:pointer;font-size:.85rem;color:var(--teal);font-weight:650}
+.lesson-evidence .scroll{margin-top:6px}
+.lesson-evidence table{min-width:620px}
+.lesson-evidence td{white-space:nowrap;font-variant-numeric:tabular-nums}
+.lesson-evidence td small{display:block}
+.lesson-evidence th[scope=row]{width:46%;background:#f8fbf8;font-weight:600}
+.lesson-method p{margin:8px 0;max-width:1020px}
+.lesson-method h3{margin:16px 0 4px}
+.history-table{margin-top:14px}
+.history-table table{min-width:740px}
+.history-table th,.history-table td{vertical-align:top}
+.history-table tbody th{width:26%;background:#f8fbf8}
+.history-table tbody td{width:23%}
+.history-table tbody td:last-child{width:28%}
+.history-table small{display:block;margin-top:3px;font-weight:400}
+.history-rate{display:block;margin-top:5px;font-variant-numeric:tabular-nums}
+.history-note{margin-top:12px;max-width:1020px;font-size:.91rem}
+.references{font-size:.84rem;margin:5px 0;color:var(--muted);overflow-wrap:anywhere}
+.method-note{border-top:1px solid var(--line);padding-top:12px;margin-top:15px;color:var(--muted);font-size:.89rem}
+.sources{font-size:.8rem;overflow-wrap:anywhere}
+@media(max-width:800px){.viz{grid-template-columns:1fr}.ledger{gap:7px}.ledger span{font-size:.75rem}.anchorbar .wrap{gap:12px}.matrix-scroll td:first-child{max-width:165px}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="snapshot" id="snapshot">Exp7 · Match report</p>
+    <h1>How much does better information help?</h1>
+    <p>Quantized and Gaussian vision, view coverage, hearing, and exact world-model updates in RoboCup 2D matches.</p>
+    <div class="ledger" id="ledger" aria-label="Report coverage"></div>
+  </div>
+</header>
+<nav class="anchorbar" aria-label="Report sections"><div class="wrap">
+  <a href="#coverage">Coverage</a><a href="#matrix">Compare setups</a><a href="#groups">Group results</a><a href="#takeaways">What we learned</a><a href="#earlier-experiments">Models vs exact inputs</a>
+</div></nav>
+<main class="wrap">
+  <section class="panel" id="coverage">
+    <h2>What is included</h2>
+    <p class="muted">This snapshot uses the validated game records from the core suite and its continuation. A complete group has 200 games and a finalized runner summary. An in-progress group shows the scores available at capture time.</p>
+    <div class="coverage" id="stage-coverage"></div>
+    <details class="subpanel" id="pending"><summary>Groups with no validated games yet</summary><ul></ul></details>
+    <details class="subpanel"><summary>How the experiment and scores work</summary>
+      <ul>
+        <li>When setups differ, each seed is played twice. Each setup plays once on the left and once on the right. Groups with identical settings use distinct seeds and show the scores by field side. Both teams run the same Helios code with standard physics, synchronized play, randomized command order, and reference fullstate.</li>
+        <li><strong>Win rate</strong> counts each draw as half a win. <strong>Expected win rate</strong> divides wins by wins plus losses. Pooled win and goal-margin confidence intervals use the runner's normal approximation across complete two-game pairs. These are per-group intervals without a multiple-comparison adjustment.</li>
+        <li><strong>Current</strong> corrects fields present in a current identified observation. Exact self fields can be used throughout PlayOn. <strong>Gap</strong> corrects fields of previously identified targets during a sighting gap. <strong>Missing</strong> fills an absent motion or body field for a visible target. Age changes apply only when the configured stale position is corrected.</li>
+      </ul>
+      <p class="sources" id="sources"></p>
+    </details>
+  </section>
+  <section class="panel" id="matrix">
+    <h2>Compare setups</h2>
+    <p class="muted">The same Helios team plays on both sides. When two setups differ, they swap sides and the scores below combine both assignments. Expected win rate leaves draws out.</p>
+    <div class="tools">
+      <label class="control">Find a group<input type="search" id="group-search" placeholder="e.g. stale-ball, Gaussian, hearing"></label>
+      <label class="control">Stage<select id="stage-filter"><option value="">All stages</option></select></label>
+      <label class="control">Status<select id="status-filter"><option value="">All played groups</option><option value="complete">Complete</option><option value="open">In progress</option></select></label>
+      <label class="control">Table view<select id="column-mode"><option value="comparison">Compare setups</option><option value="compact">By field side</option><option value="full">By field side · all settings</option></select></label>
+      <button id="export-matrix">Download left/right settings CSV</button>
+    </div>
+    <p class="results-state" id="results-state" aria-live="polite"></p>
+    <div class="scroll matrix-scroll" tabindex="0" role="region" aria-label="Results and configurations by group" id="matrix-scroll"></div>
+  </section>
+  <section class="panel" id="groups">
+    <h2>Group results</h2>
+    <p class="muted">Open a group to compare win rates and average goals and read what the result tells us.</p>
+    <div id="group-list"></div>
+  </section>
+  <section class="panel takeaways" id="takeaways">
+    <h2>What we learned</h2>
+    <p class="muted">Win rates here count each draw as half a win unless we say draws are excluded. In these tests, “exact” means the server supplied selected values. A model would have to estimate them.</p>
+    {{TAKEAWAYS}}
+    <div class="method-note lesson-method">
+      <h3>How much should we trust these results?</h3>
+      <p>Each comparison played 200 games. For each of 100 seeds, the two setups played once on each side. The 95% ranges show how much the win estimate could vary with different seeds. A range that includes 50% leaves the win advantage uncertain.</p>
+      <p><strong>Strong</strong> means the main finding still has support after a stricter check for the many comparisons in this report. <strong>Tentative</strong> means the results point in a direction that needs a repeat. <strong>Unclear</strong> means the tests leave room for both a gain and a loss. The stricter check widens the paired ranges using the Bonferroni adjustment. The same seeds were reused across groups, and seeing a result in both noise modes shows that it holds in more settings.</p>
+      <h3>Could a change to Helios change the results?</h3>
+      <p>Yes. The shot planner gives the goalie a visual-noise allowance of 2% of the observed distance. The pass planner lets older opponent tracks reach farther. These rules still run with exact input. Keep the allowances for real kick and movement randomness separate when tuning allowances for visual uncertainty. <a href="../../../../helios-base-denoise/src/player/planner/shoot_generator.cpp">Shot planner</a> · <a href="../../../../helios-base-denoise/src/player/planner/strict_check_pass_generator.cpp">Pass planner</a></p>
+      <p>For one example, replacing ball position makes librcsc compute the relative ball position from the exact ball position and the agent’s current self estimate. When self is still noisy, this can change the distance and angle used to control the ball. It is one possible reason for the Gaussian ball result. The match scores cannot tell us which decisions caused it. <a href="../../../../librcsc-denoise/rcsc/player/world_model.cpp">Ball position update</a></p>
+      <h3>What to test next</h3>
+      <p>Start with ball velocity during sighting gaps. Check the next ball position, time to intercept and whether the agent judges the ball to be within kicking range, especially after a kick. Then use new side-swapped seeds to compare the stock and updated planners, each with stock and exact inputs. That will show how much the decision rules change the value of better estimates.</p>
+      <p>Before retesting 360° cadence, check the prediction of the next <code>see</code>. Librcsc assumes a message next cycle whenever the view is 360°, even when the server uses its normal schedule. <a href="../../../../librcsc-denoise/rcsc/player/action_effector.cpp">See timing prediction</a></p>
+      <p class="references"><a href="../README.md">Exp7 setup and reproduction</a> · <a href="../matrix.json">Original 144-group matrix</a> · <a href="../verification.md">Launch verification</a></p>
+    </div>
+  </section>
+  <section class="panel" id="earlier-experiments">
+    <h2>Earlier models vs exact data in Exp7</h2>
+    <p class="muted">Each row shows how much a model reduced error and what happened in the closest Exp7 test. Exp7 supplied the true value, removing 100% of the error in that field whenever it was replaced. Expected win rate counts wins out of games that had a winner.</p>
+    {{RETROSPECTIVE}}
+    <p class="history-note"><strong>How to compare the scores.</strong> The earlier models played on the left. Exp7 swapped sides. Some sensor and replacement rules also differed. To measure the effect of going from a partial error cut to a full one, run both versions with the same setup and seeds.</p>
+    <p class="history-note"><strong>Exp1 was the baseline.</strong> Both teams used stock Helios. Opponents within 50 m averaged 79 cm of error when seen and 141 cm after 3–5 cycles without a sighting. That led to the gap-prediction tests. <a href="../../exp1/reports/report.html#view">Exp1 view and age</a></p>
+    <p class="history-note"><strong>Next match test.</strong> Compare standard estimates, the model and exact inputs for the same field, swapping sides. Start with ball velocity when the ball is unseen or its velocity is missing.</p>
+  </section>
+</main>
+<noscript><p class="panel">Enable JavaScript to browse the embedded group and match data.</p></noscript>
+<script type="application/json" id="report-data">{{REPORT_DATA}}</script>
+<script>
+"use strict";
+
+const report = JSON.parse(document.getElementById("report-data").textContent);
+const {groups,pending,stages,fields} = report;
+const ids = new Map(groups.map(g => [g.name,g]));
+const $ = id => document.getElementById(id);
+const format = new Intl.NumberFormat("en-US");
+const esc = v => String(v).replace(/[&<>"']/g,c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct = v => v == null ? "—" : (100*v).toFixed(1)+"%";
+const num = v => v == null ? "—" : v.toFixed(2);
+const label = {complete:"Complete",partial:"In progress",pending_audit:"Awaiting audit"};
+const suites = groups.reduce((n,g)=>n+g.pooled.n,0);
+const planned = [...groups,...pending].reduce((n,g)=>n+g.planned,0);
+const complete = groups.filter(g=>g.status==="complete").length;
+
+const controls = [
+  ["Noise",s=>s.noise],
+  ["Cone",s=>s.view.startsWith("wide")?"360°":"Adaptive"],
+  ["See cadence",s=>s.view.endsWith("-every")?"Every cycle":"Normal"],
+  ["Hear teammates",s=>s.hear?"On":"Off",true],
+];
+const policies = [["Player scope",s=>s.scope],["Stale position age",s=>s.age]];
+const phases = [["Current","fresh",Object.keys(fields)],
+                ["Gap","stale",["player-pos","player-vel","player-body","ball-pos","ball-vel"]],
+                ["Missing","missing",["player-vel","player-body","ball-vel"]]];
+const titleCase = value => value.charAt(0).toUpperCase()+value.slice(1);
+const fieldList = (s,key) => s[key].map(f=>fields[f]).join(", ") || "Off";
+const compact = [...controls,...phases.map(([name,key])=>[name,s=>fieldList(s,key)]),...policies];
+const full = [...controls,...phases.flatMap(([name,key,list])=>
+  list.map(f=>[name+" · "+fields[f],s=>s[key].includes(f)?"On":"Off",true])),...policies];
+const columns = () => $("column-mode").value==="full"?full:compact;
+const legLabel = (g,side) => g.comparison.mirror ? (side==="l"?"Batch 1":"Batch 2") : g.comparison.names[0]+" on "+(side==="l"?"left":"right");
+const assigned = (group,leg) => leg==="l"?[group.treatment,group.control]:[group.control,group.treatment];
+const scenario = g => g.comparison.shared.join(" · ");
+
+function sideTotals(g) {
+  const legs = Object.values(g.legs);
+  const n = legs.reduce((total,s)=>total+s.n,0);
+  const sum = field => legs[0][field].map((_,i)=>legs.reduce((total,s)=>total+s[field][i],0));
+  const wdl = sum("wdl");
+  const [wins,draws,losses] = wdl;
+  return {n,wdl,avg:sum("goals").map(total=>total/n),
+          expected:wins+losses ? wins/(wins+losses) : null, half_draw:(wins+.5*draws)/n};
+}
+
+function setupScores(g) {
+  return g.comparison.mirror ? sideTotals(g) : g.pooled;
+}
+
+$("snapshot").textContent = "Exp7 · Snapshot "+report.snapshot;
+$("ledger").innerHTML = [
+  [format.format(suites)+" / "+format.format(planned),"Validated games"],
+  [complete+" / "+(groups.length+pending.length),"Complete groups"],
+  [format.format(groups.reduce((n,g)=>n+g.pooled.pairs,0)),"Two-game pairs captured"],
+].map(([value,name])=>`<div><strong>${value}</strong><span>${name}</span></div>`).join("");
+$("sources").textContent="AutoTest2D source folders: "+report.sources.join(" · ");
+$("stage-coverage").innerHTML = Object.entries(stages).map(([key,title])=>{
+  const running=groups.filter(g=>g.stage===key), all=[...running,...pending.filter(g=>g.stage===key)];
+  const done=running.filter(g=>g.status==="complete").length;
+  const matches=running.reduce((n,g)=>n+g.pooled.n,0);
+  return `<div class="stage"><small>${esc(title)}</small><strong>${done}/${all.length} groups</strong><small>${format.format(matches)} validated games</small></div>`;
+}).join("");
+$("pending").hidden = pending.length===0;
+$("pending").querySelector("ul").innerHTML = pending.map(g=>`<li>${esc(g.name)}</li>`).join("");
+$("stage-filter").innerHTML += Object.entries(stages).map(([key,title])=>`<option value="${key}">${esc(title)}</option>`).join("");
+
+function status(group) {
+  return `<span class="status ${group.status}">${label[group.status]}</span>`;
+}
+
+function matching() {
+  const query = $("group-search").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const stage = $("stage-filter").value;
+  const selectedStatus = $("status-filter").value;
+  return groups.filter(g=>{
+    const haystack = [g.name,g.comparison.title,scenario(g),stages[g.stage],g.suite].join(" ").toLowerCase();
+    return (!stage||g.stage===stage)
+      && (!selectedStatus || (g.status==="complete") === (selectedStatus==="complete"))
+      && query.every(q=>haystack.includes(q));
+  });
+}
+
+function renderComparison(selected) {
+  const score = (name,value,display) => `<div class="setup-value"><b>${display(value)}</b> <span>${esc(name)}</span></div>`;
+  const rows=selected.map(g=>{
+    const [a,b]=g.comparison.names, p=setupScores(g);
+    return `<tr><td><a href="#group-${esc(g.name)}">${esc(g.comparison.title)}</a><small>${esc(scenario(g))}</small></td>
+      <td>${p.n} / ${g.planned}<small>${status(g)}</small></td>
+      <td>${score(a,p.expected,pct)}${score(b,p.expected==null?null:1-p.expected,pct)}</td>
+      <td>${score(a,p.avg[0],num)}${score(b,p.avg[1],num)}</td></tr>`;
+  }).join("");
+  $("matrix-scroll").innerHTML=`<table aria-label="Results by setup"><thead><tr><th scope="col">Comparison</th>
+    <th scope="col">Games</th><th scope="col">Expected win rate</th><th scope="col">Average goals per game</th>
+    </tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderPhysicalMatrix(selected) {
+  const cols=columns();
+  const leftHeaders=["Group","Assignment","Status","Played","Left expected win","Left avg goals","Right avg goals","Keep uniforms"];
+  const header = leftHeaders.map((name,i)=>`<th scope="col" rowspan="2" class="${i===0?"top-sticky":""}">${name}</th>`).join("");
+  const repeated=cols.map(([name])=>`<th scope="col">${esc(name)}</th>`).join("");
+  const rows=selected.flatMap(g=>["l","r"].map(leg=>{
+    const [left,right]=assigned(g,leg), score=g.legs[leg];
+    const td=(a,b)=>cols.map(([,read,flag])=>{
+      const value=read(a), changed=value!==read(b);
+      return `<td class="${changed?"changed ":""}${flag?"flag "+(value==="On"?"on":""):""}">${esc(value)}</td>`;
+    }).join("");
+    return `<tr><td><a href="#group-${esc(g.name)}">${esc(g.name)}</a></td><td>${esc(legLabel(g,leg))}</td><td>${status(g)}</td>
+      <td>${score.n} / ${g.planned/2}</td><td><b>${pct(score.expected)}</b></td><td>${num(score.avg[0])}</td><td>${num(score.avg[1])}</td>
+      <td class="flag">${g.keep_uniforms?"On":"Off"}</td>${td(left,right)}${td(right,left)}</tr>`;
+  })).join("");
+  $("matrix-scroll").innerHTML = `<table aria-label="Experiment configurations by physical side"><thead><tr>${header}
+    <th scope="colgroup" colspan="${cols.length}">Left team settings</th><th scope="colgroup" colspan="${cols.length}">Right team settings</th></tr>
+    <tr class="subhead">${repeated}${repeated}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function bar(title,value,max,kind,display) {
+  const width=value==null?0:Math.min(100,100*value/max);
+  return `<div class="bar ${kind}"><span>${esc(title)}</span><div class="track" aria-hidden="true"><span style="width:${width.toFixed(3)}%"></span></div><b>${display(value)}</b></div>`;
+}
+const goalMax = Math.max(1,Math.ceil(Math.max(...groups.flatMap(g=>g.pooled.avg))));
+function charts(g) {
+  const [a,b]=g.comparison.names, p=setupScores(g);
+  const axis=labels=>`<div class="axis" aria-hidden="true"><span></span><div>${labels.map(x=>`<span>${x}</span>`).join("")}</div><span></span></div>`;
+  return `<div class="viz">
+    <figure class="chart win"><h3>Expected win rate</h3><small>Draws excluded · center line marks 50%</small>
+      <div class="bars">${bar(a,p.expected,1,"first",pct)}${bar(b,p.expected==null?null:1-p.expected,1,"second",pct)}</div>
+      ${axis(["0%","50%","100%"])}</figure>
+    <figure class="chart"><h3>Average goals per game</h3><small>Goals scored per team</small>
+      <div class="bars">${bar(a,p.avg[0],goalMax,"first",num)}${bar(b,p.avg[1],goalMax,"second",num)}</div>
+      ${axis(["0",(goalMax/2).toFixed(1),String(goalMax)])}</figure>
+  </div>`;
+}
+
+function scoreTable(g) {
+  const {mirror,names}=g.comparison;
+  const p=setupScores(g);
+  const rows=[[mirror?"Both batches · left side":names[0]+" · both sides",p],
+              [legLabel(g,"l"),g.legs.l],[legLabel(g,"r"),g.legs.r]];
+  const fmt=score=>`<td>${score.n}</td><td>${score.wdl.join("–")}</td><td>${pct(score.half_draw)}</td>
+    <td>${pct(score.expected)}</td><td>${num(score.avg[0])}</td><td>${num(score.avg[1])}</td>`;
+  const interval=(values,display)=>values ? values.map(display).join(" to ") : "Unavailable";
+  const uncertainty=mirror?"":g.status==="complete"
+    ? `Paired 95% interval for win rate ${interval(p.win_ci,pct)}. Goals/game margin interval ${interval(p.goal_ci,num)}.`
+    : `Partial snapshot with ${p.pairs} complete pairs.`;
+  return `<details class="subpanel"><summary>Results by field side and score details</summary>
+    <p class="detail-note">${mirror?"All rows score the left side against the right side.":
+      "The first row combines both sides for "+esc(names[0])+". The next two rows score the left side against the right side."}
+      ${uncertainty}</p>
+    <p class="detail-note">Win rate counts draws as half a win. Expected win rate excludes draws.</p>
+    <div class="scroll score-scroll" tabindex="0" role="region" aria-label="Group scores">
+      <table><thead><tr><th scope="col">Score basis</th><th scope="col">Games</th><th scope="col">W–D–L</th>
+        <th scope="col">Win rate</th><th scope="col">Expected win rate</th><th scope="col">First team avg goals</th><th scope="col">Second team avg goals</th></tr></thead>
+      <tbody>${rows.map(([name,s])=>`<tr><th scope="row">${esc(name)}</th>${fmt(s)}</tr>`).join("")}</tbody></table>
+    </div></details>`;
+}
+
+function gameConfig(g) {
+  const setups=g.comparison.mirror ? [g.treatment] : [g.treatment,g.control];
+  const names=g.comparison.mirror ? ["Both teams"] : g.comparison.names;
+  return `<details class="subpanel"><summary>Setup details</summary>
+    <p class="detail-note">Persistent uniform numbers are ${g.keep_uniforms?"on":"off"} for both teams.</p>
+    <div class="scroll config-scroll" tabindex="0" role="region" aria-label="Team setups">
+     <table><thead><tr><th scope="col">Setting</th>${names.map(name=>`<th scope="col">${esc(name)}</th>`).join("")}</tr></thead>
+       <tbody>${compact.map(([name,read])=>`<tr><th scope="row">${esc(name)}</th>${setups.map(s=>`<td>${esc(titleCase(read(s)))}</td>`).join("")}</tr>`).join("")}</tbody>
+     </table></div></details>`;
+}
+
+function loadGroup(node) {
+  const g=ids.get(node.dataset.group);
+  const slot = node.querySelector(".group-body");
+  if (slot.dataset.loaded) return;
+  slot.dataset.loaded="1";
+  slot.innerHTML=`${charts(g)}
+    <p class="learnt">${esc(g.conclusion)}</p>${gameConfig(g)}${scoreTable(g)}
+    <p class="detail-note">Match records in <code>${esc(g.suite)}/groups/${esc(g.name)}</code></p>`;
+}
+
+$("group-list").innerHTML=Object.entries(stages).map(([stage,title])=>`<section class="series" data-stage="${stage}"><h3 class="stage-title">${esc(title)}</h3>
+  ${groups.filter(g=>g.stage===stage).map(g=>`<details class="group" id="group-${esc(g.name)}" data-group="${esc(g.name)}">
+    <summary><strong>${esc(g.comparison.title)}</strong>${status(g)}<span class="metric">${g.pooled.n}/${g.planned} games</span><small class="group-context">${esc(scenario(g))}</small></summary>
+    <div class="group-body"></div></details>`).join("")}</section>`).join("");
+document.querySelectorAll(".group").forEach(node=>node.addEventListener("toggle",()=>{if(node.open)loadGroup(node);}));
+
+function filter() {
+  const selected=matching(), names=new Set(selected.map(g=>g.name));
+  const comparison=$("column-mode").value==="comparison";
+  $("results-state").textContent=`${selected.length} groups · ${format.format(selected.reduce((n,g)=>n+g.pooled.n,0))} games`;
+  $("matrix-scroll").classList.toggle("comparison",comparison);
+  if (comparison) renderComparison(selected);
+  else renderPhysicalMatrix(selected);
+  document.querySelectorAll(".group").forEach(node=>{node.hidden=!names.has(node.dataset.group);});
+  document.querySelectorAll(".series").forEach(node=>{node.hidden=!node.querySelector(".group:not([hidden])");});
+}
+for (const id of ["group-search","stage-filter","status-filter","column-mode"]) {
+  $(id).addEventListener(id==="group-search"?"input":"change",filter);
+}
+
+function download(name,headers,rows) {
+  const csv = [headers,...rows].map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob(["\ufeff",csv],{type:"text/csv;charset=utf-8"}));
+  const link = document.createElement("a");
+  link.href=url; link.download=name; link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$("export-matrix").addEventListener("click",()=>{
+  const prefix=["Group","Assignment","Status","Played","Left expected win %","Left avg goals","Right avg goals","Keep uniforms"];
+  const headers=[...prefix,...["Left","Right"].flatMap(side=>full.map(([name])=>side+" "+name))];
+  const rows=matching().flatMap(g=>["l","r"].map(leg=>{
+    const s=g.legs[leg];
+    return [g.name,legLabel(g,leg),label[g.status],s.n,s.expected===null?"":(100*s.expected).toFixed(4),
+      s.avg[0],s.avg[1],g.keep_uniforms?"On":"Off",...assigned(g,leg).flatMap(side=>full.map(([,read])=>read(side)))];
+  }));
+  download("exp7-configuration-matrix.csv",headers,rows);
+});
+
+function reveal() {
+  const node=location.hash.startsWith("#group-") && document.getElementById(location.hash.slice(1));
+  if (!node) return;
+  if (node.hidden) {
+    for (const id of ["group-search","stage-filter","status-filter"]) $(id).value="";
+    filter();
+  }
+  node.open=true;
+  loadGroup(node);
+  requestAnimationFrame(()=>node.scrollIntoView({block:"start"}));
+}
+filter();
+reveal();
+window.addEventListener("hashchange",reveal);
+</script>
+</body>
+</html>

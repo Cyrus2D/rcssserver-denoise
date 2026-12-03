@@ -342,14 +342,18 @@ public:
     //
     // visual sensor
     //
-    int visualSendInterval() const { return ( M_synch_see && ServerParam::instance().fullView() ) ? 1 : M_visual_send_interval; }
+    int visualSendInterval() const { return ( M_synch_see && ServerParam::instance().seeEveryCycle( side() ) ) ? 1 : M_visual_send_interval; }
     bool highQuality() const { return M_high_quality; }
-    double visibleAngle() const { return ServerParam::instance().fullView() ? 2.0 * M_PI + 1.0e-6 : M_visible_angle; }
+    double visibleAngle() const { return ServerParam::instance().fullView( side() ) ? 2.0 * M_PI + 1.0e-6 : M_visible_angle; }
     rcss::pcom::VIEW_WIDTH viewWidth() const { return M_view_width; }
     double wideViewAngleNoiseTerm() const { return M_wide_view_angle_noise_term; }
     double normalViewAngleNoiseTerm() const { return M_normal_view_angle_noise_term; }
     double narrowViewAngleNoiseTerm() const { return M_narrow_view_angle_noise_term; }
-    bool isGaussianSee() const { return M_gaussian_see; }
+    bool isGaussianSee() const
+    {
+        const int mode = ServerParam::instance().experiment( side() ).noise;
+        return mode == -1 ? M_gaussian_see : mode == 1;
+    }
 
     //
     // audio sensor

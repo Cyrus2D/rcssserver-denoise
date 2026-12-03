@@ -162,7 +162,9 @@ AudioSenderPlayer::nonSelfPlayerPredicate( const Player & player ) const
 {
     // we could do this as one big return statement, but then it becomes
     // a nightmare to understand
-    if( generalPredicate() )
+    if ( generalPredicate()
+         && ( listener().side() != player.side()
+              || ServerParam::instance().experiment( listener().side() ).hear_team ) )
     {
         if ( listener().canHearFullFrom( player )
              && player.pos().distance2( listener().pos() )
@@ -412,6 +414,8 @@ bool
 AudioSenderPlayerv8::nonSelfPlayerPredicate( const Player & player ) const
 {
     return ( generalPredicate()
+             && ( listener().side() != player.side()
+                  || ServerParam::instance().experiment( listener().side() ).hear_team )
              && ( player.pos().distance2( listener().pos() )
                   <= std::pow( ServerParam::instance().audioCutDist(), 2 ) ) );
 }
